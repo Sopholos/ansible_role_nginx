@@ -13,6 +13,9 @@ nginx_default_headers_file: /etc/nginx/snippets/default_headers.conf
 nginx_system_user: www-data
 nginx_system_group: www-data
 nginx_dns_resolver: "8.8.8.8"
+# По умолчанию у nginx 30s: потерянная UDP-пачка DNS даёт 30-секундную "чёрную дыру"
+# по имени, состояние резолвера воркера залипает (см. INFRA-2165).
+nginx_dns_resolver_timeout: "5s"
 nginx_distr_version: "1.24*"
 nginx_certs: []
 nginx_streams: []
@@ -33,6 +36,10 @@ nginx_config:
   worker_processes: "auto"
   error_log: "/var/log/nginx/error.log notice"
   pid: "/var/run/nginx.pid"
+  # Ограничивает зависание старых воркеров в "worker process is shutting down":
+  # они держат keepalive-соединения и продолжают обслуживать запросы со старым
+  # состоянием резолвера. Без этого `nginx -s reload` не лечит (см. INFRA-2165).
+  worker_shutdown_timeout: "5m"
 
 nginx_config_includes:
   - "/etc/nginx/modules-enabled/*.conf"

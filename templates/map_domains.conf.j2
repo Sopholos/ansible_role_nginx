@@ -14,3 +14,6 @@ map {{ map.rule }} {
 {% if nginx_dns_resolver is defined %}
 resolver {{ nginx_dns_resolver }};
 {% endif %}
+{% if nginx_dns_resolver_timeout is defined %}
+resolver_timeout {{ nginx_dns_resolver_timeout }};
+{% endif %}
